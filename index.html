@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101512">
+    <title>Dart League 301</title>
+    <style>
+:root {
+    color-scheme: dark;
+    --background: #101512;
+    --surface: #181f1b;
+    --raised: #202a23;
+    --border: #344239;
+    --accent: #87edac;
+    --text: #f0f5f1;
+    --muted: #a6b8ad;
+    --error: #ffaaa1;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h2 { font-size: clamp(1.65rem, 5vw, 2.45rem); letter-spacing: -.035em; line-height: 1.12; }
+h3 { font-size: 1.16rem; }
+.muted { color: var(--muted); }
+.shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+
+.site-header { border-bottom: 1px solid var(--border); }
+.header-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-block: 20px;
+    gap: 14px;
+}
+.brand, .header-actions { display: flex; align-items: center; gap: 10px; }
+.brand { gap: 13px; }
+.brand h1 { font-size: clamp(1.05rem, 4vw, 1.5rem); letter-spacing: -.035em; }
+.brand strong { color: var(--accent); }
+.brand p { margin-top: 3px; color: var(--muted); font-size: .82rem; }
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #17241b;
+}
+.brand-mark span {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+.brand-mark span::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+button, input, select { font: inherit; }
+button, select, input {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--background);
+    color: var(--text);
+    padding: 8px 13px;
+}
+button { cursor: pointer; font-weight: 650; }
+button:hover:not(:disabled), select:hover { background: var(--raised); }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button.primary { background: var(--accent); color: #102318; border-color: transparent; }
+button.primary:hover:not(:disabled) { background: #b6f7ce; }
+
+.nav-bar { border-bottom: 1px solid var(--border); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+nav button { color: var(--muted); border-color: transparent; background: transparent; }
+nav button[aria-current] { background: var(--raised); color: var(--accent); }
+
+main { padding-block: 24px 56px; }
+.view { display: grid; gap: 18px; }
+.view-heading { padding-block: 6px; }
+.view-heading p { color: var(--muted); margin-top: 9px; line-height: 1.5; }
+.eyebrow {
+    color: var(--accent);
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; min-width: 0; }
+.overview, .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metric { padding: clamp(12px, 2vw, 20px); }
+.metric dt { color: var(--muted); font-size: .85rem; }
+.metric dd { margin-top: 6px; font-size: clamp(1.05rem, 3vw, 1.55rem); font-weight: 750; overflow-wrap: anywhere; }
+.metric:last-child dd { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border-radius: inherit; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--border); }
+thead th { color: var(--muted); font-size: .79rem; background: var(--raised); }
+tbody td:last-child { color: var(--accent); font-weight: 750; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody th { text-align: left; }
+.table-scroll tbody th { background: var(--surface); }
+table .leader th { color: var(--accent); }
+.empty { padding: 16px; color: var(--muted); line-height: 1.5; }
+
+.history-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.season-filter { display: grid; gap: 4px; color: var(--muted); font-size: .85rem; }
+.season-filter select { max-width: 100%; }
+.history-list, .subsection, #season-charts { display: grid; gap: 12px; }
+#season-charts:empty, .overview:empty, #standings-table:empty { display: none; }
+.session summary, .chart-data summary { cursor: pointer; padding: 12px 16px; }
+.session summary { min-height: 56px; font-weight: 700; }
+.session summary .result-label { display: inline-block; margin: 5px 0 0 8px; color: var(--accent); font-size: .86rem; font-weight: 650; }
+.session-content { padding: 0 16px 16px; display: grid; gap: 14px; }
+.session-content .table-scroll { border: 1px solid var(--border); border-radius: 9px; }
+.match-results { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.match-results li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+    padding: 8px;
+    background: var(--raised);
+    border-radius: 8px;
+}
+.match-results strong { font-variant-numeric: tabular-nums; }
+.stat-card, .pair-card { padding: 16px; }
+.stat-card h3, .pair-card h4 { margin: 0 0 10px; overflow-wrap: anywhere; }
+.stat-card dl, .pair-card dl { display: grid; gap: 8px; }
+.stat-card dl div, .pair-card dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.stat-card dt, .pair-card dt { color: var(--muted); font-size: .86rem; }
+.stat-card dd, .pair-card dd { font-weight: 700; white-space: nowrap; }
+.rate { color: var(--accent); }
+.subsection { margin-top: 8px; }
+
+.chart-card { padding: 16px; }
+.chart-card h3 { margin-bottom: 10px; }
+.chart-legend { display: flex; flex-wrap: wrap; list-style: none; gap: 8px 16px; padding: 0; margin: 0 0 8px; }
+.chart-legend li { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; }
+.chart-legend i { width: 13px; height: 3px; background: var(--series-color); }
+.chart-scroll { overflow-x: auto; }
+.chart-scroll .chart-plot { display: block; min-width: 100%; color: var(--muted); }
+.chart-scroll text { fill: currentColor; font: 11px system-ui, sans-serif; }
+.chart-scroll .grid-line { stroke: var(--border); }
+.chart-data { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+.chart-data summary { padding-inline: 0; }
+.chart-data tbody td:last-child { color: inherit; font-weight: inherit; }
+
+.login-panel { width: min(420px, calc(100% - 32px)); padding: 24px; margin: 56px auto; }
+.login-panel h2 { font-size: 1.55rem; margin-bottom: 18px; }
+#login-form { display: grid; gap: 8px; }
+#login-form label { color: var(--muted); }
+#login-form input { width: 100%; margin-bottom: 6px; }
+#session-form { width: min(100%, 640px); padding: 16px; }
+.match-score {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px auto 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+.match-score input {
+    width: 100%;
+    padding: 4px;
+    text-align: center;
+    font-weight: 700;
+    appearance: textfield;
+}
+.match-score input::-webkit-inner-spin-button { appearance: none; }
+#save-session { margin-top: 16px; width: 100%; }
+.notice { color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+.notice:empty { display: none; }
+.notice.error { color: var(--error); margin: 10px 0 0; }
+#league-status.error { margin: 0 0 12px; }
+
+.rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rules-card { display: grid; align-content: start; gap: 12px; padding: clamp(14px, 2.5vw, 22px); }
+.rules-card p, .rules-card dd { color: var(--muted); line-height: 1.5; }
+.rules-card ol { margin: 0; padding-inline-start: 1.4rem; line-height: 1.65; }
+.rules-card dl { display: grid; gap: 12px; }
+.rules-card dt { font-weight: 650; }
+.rules-card dd { margin-top: 3px; }
+.rules-table { table-layout: fixed; }
+.rules-table thead th { white-space: normal; }
+.rules-table thead th:first-child { width: 21%; }
+.rules-table tbody :is(th, td) { text-align: center; }
+.rules-table tbody th { color: var(--accent); }
+.rules-table tbody td:last-child { color: var(--text); font-weight: inherit; }
+
+@media (max-width: 820px) {
+    .rules-grid { grid-template-columns: minmax(0, 1fr); }
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .shell { width: calc(100% - 28px); }
+    .header-layout { padding-block: 12px; }
+    .header-actions { margin-left: auto; gap: 6px; }
+    .header-actions button, nav button { padding-inline: 6px; font-size: .8rem; }
+    .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+    .brand { gap: 8px; }
+    nav { gap: 4px; }
+    nav button { flex: 1 0 auto; }
+    main { padding-block: 18px 36px; }
+    .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .card-grid { grid-template-columns: minmax(0, 1fr); }
+    th, td { padding: 10px 8px; font-size: .85rem; }
+    .standings-data tr > :first-child,
+    .standings-data tr > :nth-child(2),
+    .standings-data tr > :last-child { position: sticky; background: var(--surface); }
+    .standings-data thead tr > :is(:first-child, :nth-child(2), :last-child) { background: var(--raised); }
+    .standings-data tr > :first-child { left: 0; min-width: 42px; }
+    .standings-data tr > :nth-child(2) { left: 42px; }
+    .standings-data tr > :last-child { right: 0; border-left: 1px solid var(--border); }
+    .session-content, .chart-card { padding-inline: 12px; }
+    .season-filter select { font-size: 1rem; }
+}
+
+@media (max-width: 375px) {
+    nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    nav button { grid-column: span 2; }
+    nav button:nth-last-child(-n + 2) { grid-column: span 3; }
+}
+
+.app-version {
+    display: inline-block;
+    margin-left: .35em;
+    color: var(--muted);
+    font-size: .45em;
+    letter-spacing: 0;
+    vertical-align: middle;
+}
+
+.session-actions, .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+button.danger { color: var(--error); border-color: #704740; }
+button.danger-confirm { background: #ffaaa1; color: #381914; border-color: transparent; }
+button.danger-confirm:hover:not(:disabled) { background: #ffc9c3; }
+
+#manage-session {
+    width: min(540px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface);
+    color: var(--text);
+    padding: clamp(14px, 4vw, 24px);
+}
+
+#manage-session::backdrop { background: rgb(0 0 0 / 72%); }
+#manage-form { display: grid; gap: 12px; }
+#manage-description { line-height: 1.5; }
+#manage-approval {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+}
+#manage-confirm-edit { min-height: auto; width: 20px; height: 20px; accent-color: var(--accent); }
+#manage-scores:empty { display: none; }
+
+@media (max-width: 600px) {
+    .session-actions button, .dialog-actions button { flex: 1 1 auto; }
+}
+
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-layout">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"><span></span></span>
+                <div>
+                    <h1>Dart League <strong>301</strong></h1>
+                    <p>BO5 · Każdy z każdym</p>
+                </div>
+            </div>
+            <div class="header-actions" id="account-actions" hidden>
+                <button id="refresh" type="button">Odśwież</button>
+                <button id="logout" type="button">Wyloguj</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="panel login-panel" id="login-screen">
+        <h2>Zaloguj się do ligi</h2>
+        <form id="login-form">
+            <label for="email">Adres e-mail</label>
+            <input type="email" id="email" autocomplete="username" required>
+            <label for="password">Hasło</label>
+            <input type="password" id="password" autocomplete="current-password" required>
+            <button type="submit" class="primary" disabled>Zaloguj się</button>
+            <p class="notice" id="login-status" role="status">Sprawdzanie sesji logowania…</p>
+            <p class="notice error" id="login-error" role="alert"></p>
+        </form>
+    </section>
+
+    <div id="league" hidden>
+        <div class="nav-bar">
+            <nav class="shell" aria-label="Widoki ligi">
+                <button type="button" data-view="standings" aria-controls="standings">Klasyfikacja</button>
+                <button type="button" data-view="new-session" aria-controls="new-session">Nowa sesja</button>
+                <button type="button" data-view="history" aria-controls="history">Historia</button>
+                <button type="button" data-view="statistics" aria-controls="statistics">Statystyki</button>
+                <button type="button" data-view="about" aria-controls="about">O lidze</button>
+            </nav>
+        </div>
+        <main class="shell">
+            <p class="notice" id="league-status" role="status"></p>
+            <section id="standings" class="view">
+                <div class="view-heading">
+                    <div class="eyebrow" id="season-name">Aktualny sezon</div>
+                    <h2>Klasyfikacja generalna</h2>
+                </div>
+                <div class="overview" id="season-summary"></div>
+                <div class="panel" id="standings-table"></div>
+                <div id="season-charts"></div>
+            </section>
+
+            <section id="new-session" class="view" hidden>
+                <div class="view-heading">
+                    <h2>Nowa sesja</h2>
+                    <p>Wpisz wyniki wszystkich meczów. Wygrywa zawodnik, który jako pierwszy zdobędzie 3 legi.</p>
+                </div>
+                <form id="session-form" class="panel">
+                    <div id="matches"></div>
+                    <p class="notice error" id="session-error" role="alert"></p>
+                    <button id="save-session" class="primary" type="submit" disabled>Zapisz sesję</button>
+                </form>
+            </section>
+
+            <section id="history" class="view" hidden>
+                <div class="view-heading history-heading">
+                    <h2>Historia sesji</h2>
+                    <label class="season-filter" for="history-season">Sezon
+                        <select id="history-season"></select>
+                    </label>
+                </div>
+                <div id="session-history" class="history-list"></div>
+            </section>
+
+            <section id="statistics" class="view" hidden>
+                <div class="view-heading">
+                    <h2>Statystyki zawodników</h2>
+                    <p id="statistics-season">Aktualny sezon</p>
+                </div>
+                <div id="player-statistics" class="card-grid"></div>
+                <section class="subsection" aria-labelledby="h2h-heading">
+                    <h3 id="h2h-heading">Bezpośrednie pojedynki <span class="muted">(Head to Head)</span></h3>
+                    <div id="head-to-head" class="card-grid"></div>
+                </section>
+            </section>
+
+            <section id="about" class="view" aria-labelledby="about-heading" hidden>
+                <div class="view-heading">
+                    <h2 id="about-heading">O lidze <small class="app-version">v1.0.0</small></h2>
+                    <p>W każdej sesji gramy w darta 301, każdy z każdym. Mecz BO5 wygrywa zawodnik, który jako pierwszy zdobędzie trzy legi.</p>
+                </div>
+
+                <div class="rules-grid">
+                    <section class="panel rules-card" aria-labelledby="scoring-heading">
+                        <h3 id="scoring-heading">Punktacja za mecz</h3>
+                        <table class="rules-table" aria-labelledby="scoring-heading">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Wynik</th>
+                                    <th scope="col">Punkty zwycięzcy</th>
+                                    <th scope="col">Punkty przegranego</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><th scope="row">3:0</th><td>3</td><td>0</td></tr>
+                                <tr><th scope="row">3:1</th><td>3</td><td>0</td></tr>
+                                <tr><th scope="row">3:2</th><td>2</td><td>1</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Za zwycięstwo 3:1 i porażkę 2:3 w tej samej sesji zdobywasz łącznie 4 punkty.</p>
+                    </section>
+
+                    <section class="panel rules-card" aria-labelledby="ranking-heading">
+                        <h3 id="ranking-heading">Klasyfikacja i remisy</h3>
+                        <p>W tabeli sesji sumują się punkty z jej meczów. W klasyfikacji generalnej sumują się punkty ze wszystkich sesji bieżącego sezonu.</p>
+                        <ol>
+                            <li>Liczba punktów</li>
+                            <li>Liczba wygranych meczów</li>
+                            <li>Bilans legów (wygrane minus przegrane)</li>
+                            <li>Liczba wygranych legów</li>
+                        </ol>
+                        <p>Każde kryterium stosujemy, gdy poprzednie daje remis. Jeśli wszystkie wartości są równe, zawodnicy zajmują wspólne miejsce, także pierwsze.</p>
+                    </section>
+
+                    <section class="panel rules-card" aria-labelledby="rates-heading">
+                        <h3 id="rates-heading">Procenty i serie</h3>
+                        <dl>
+                            <div>
+                                <dt>Procent wygranych meczów</dt>
+                                <dd>Wygrane mecze ÷ wszystkie rozegrane mecze × 100%.</dd>
+                            </div>
+                            <div>
+                                <dt>Procent wygranych legów</dt>
+                                <dd>Wygrane legi ÷ wszystkie rozegrane legi × 100%. Kreska przy procencie oznacza brak rozegranych meczów lub legów.</dd>
+                            </div>
+                            <div>
+                                <dt>Serie zwycięstw</dt>
+                                <dd>Aktualna seria liczy kolejne wygrane do ostatniego meczu. Porażka zeruje tę serię. Najdłuższa seria to rekord zawodnika w bieżącym sezonie.</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="panel rules-card" aria-labelledby="comparisons-heading">
+                        <h3 id="comparisons-heading">Porównania i wykresy</h3>
+                        <dl>
+                            <div>
+                                <dt>Bezpośrednie pojedynki (Head to Head)</dt>
+                                <dd>Porównanie pokazuje mecze, wygrane legi i punkty zdobyte wyłącznie w spotkaniach danej pary w bieżącym sezonie.</dd>
+                            </div>
+                            <div>
+                                <dt>Wykresy sezonu</dt>
+                                <dd>Numery na osi poziomej oznaczają kolejne sesje. Wykresy pokazują łączną liczbę punktów i zajmowane miejsce po każdej z nich.</dd>
+                            </div>
+                        </dl>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="manage-session" aria-labelledby="manage-heading">
+        <form id="manage-form">
+            <h2 id="manage-heading"></h2>
+            <p id="manage-description" class="muted"></p>
+            <div id="manage-scores"></div>
+            <label id="manage-approval" hidden>
+                <input id="manage-confirm-edit" type="checkbox">
+                Potwierdzam zmianę wyników tej sesji.
+            </label>
+            <p class="notice error" id="manage-error" role="alert"></p>
+            <p class="notice" id="manage-status" role="status"></p>
+            <div class="dialog-actions">
+                <button type="button" id="manage-cancel" autofocus>Anuluj</button>
+                <button type="submit" id="manage-submit"></button>
+            </div>
+        </form>
+    </dialog>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"
+        integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5"
+        crossorigin="anonymous"></script>
+    <script type="module">
+(() => {
+  // ../../../dart-league/js/database.js
+  var SUPABASE_URL = "https://ihieipsfmqllmdxsujna.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImloaWVpcHNmbXFsbG1keHN1am5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTAzMjUsImV4cCI6MjExMjgyNjMyNX0.zxmLrdUVBJYkjmXgMxAcNEr4SeCYMM6QmvrTUHxpe_Y";
+  var supabase = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
+  async function getPlayers() {
+    const { data, error } = await supabase.from("players").select("id, name").order("id");
+    if (error) throw error;
+    return data;
+  }
+  async function getPages(buildQuery) {
+    const rows = [];
+    const size = 100;
+    while (true) {
+      const from = rows.length;
+      const { data, error, count } = await buildQuery(from, from + size - 1);
+      if (error) throw error;
+      rows.push(...data);
+      if (!data.length || count !== null && rows.length >= count) return rows;
+    }
+  }
+  function getSeasons() {
+    return getPages((from, to) => supabase.from("seasons").select("id, name", { count: "exact" }).order("id", { ascending: false }).range(from, to));
+  }
+  async function getSessions() {
+    const data = await getPages((from, to) => supabase.from("sessions").select(`
+            id, season_id, played_at,
+            matches (id, player1_id, player2_id, score1, score2)
+        `, { count: "exact" }).order("id").range(from, to));
+    return data.map((session) => ({
+      id: session.id,
+      seasonId: session.season_id,
+      date: session.played_at,
+      matches: session.matches.map((match) => ({
+        id: match.id,
+        player1: match.player1_id,
+        player2: match.player2_id,
+        score1: match.score1,
+        score2: match.score2
+      })).sort((a, b) => a.id - b.id)
+    })).sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || b.id - a.id);
+  }
+  async function saveSessionToDatabase(seasonId, matches2) {
+    const { data, error } = await supabase.rpc(
+      "save_session",
+      {
+        p_season_id: seasonId,
+        p_matches: matches2
+      }
+    );
+    if (error) throw error;
+    return data;
+  }
+  async function getSessionManagementPermission() {
+    const { data, error } = await supabase.rpc("league_can_manage_sessions");
+    if (error?.code === "PGRST202") return false;
+    if (error) throw error;
+    return data === true;
+  }
+  async function mutateSession(session, matches2) {
+    const expected = session.matches.map(({ player1, player2, score1, score2 }) => ({
+      player1,
+      player2,
+      score1,
+      score2
+    }));
+    const args = { p_session_id: session.id, p_expected: expected };
+    if (matches2) args.p_matches = matches2;
+    const { error } = await supabase.rpc(matches2 ? "league_edit_session" : "league_delete_session", args);
+    if (error) throw error;
+  }
+
+  // ../../../dart-league/js/matches.js
+  function generateMatches(players2) {
+    const matches2 = [];
+    for (let i = 0; i < players2.length; i++) {
+      for (let j = i + 1; j < players2.length; j++) {
+        matches2.push({
+          player1: players2[i].id,
+          player2: players2[j].id,
+          name1: players2[i].name,
+          name2: players2[j].name
+        });
+      }
+    }
+    return matches2;
+  }
+  function isValidScore(score1, score2) {
+    return Number.isInteger(score1) && Number.isInteger(score2) && score1 >= 0 && score1 <= 3 && score2 >= 0 && score2 <= 3 && Math.max(score1, score2) === 3 && score1 !== score2;
+  }
+
+  // ../../../dart-league/js/standings.js
+  function createStandings(players2) {
+    return new Map(players2.map(({ id, name }) => [id, {
+      id,
+      name,
+      played: 0,
+      wins: 0,
+      losses: 0,
+      legsWon: 0,
+      legsLost: 0,
+      difference: 0,
+      points: 0
+    }]));
+  }
+  function recordMatch(standings, { player1, player2, score1, score2 }) {
+    const first = standings.get(player1);
+    const second = standings.get(player2);
+    first.played++;
+    second.played++;
+    first.legsWon += score1;
+    first.legsLost += score2;
+    second.legsWon += score2;
+    second.legsLost += score1;
+    first.difference += score1 - score2;
+    second.difference += score2 - score1;
+    const firstWon = score1 > score2;
+    const winner = firstWon ? first : second;
+    const loser = firstWon ? second : first;
+    winner.wins++;
+    loser.losses++;
+    const closeMatch = Math.min(score1, score2) === 2;
+    const winnerPoints = closeMatch ? 2 : 3;
+    const loserPoints = closeMatch ? 1 : 0;
+    winner.points += winnerPoints;
+    loser.points += loserPoints;
+    return { winner, loser, winnerPoints, loserPoints };
+  }
+  function compareStandings(a, b) {
+    return b.points - a.points || b.wins - a.wins || b.difference - a.difference || b.legsWon - a.legsWon;
+  }
+  function rankStandings(standings) {
+    let position = 1;
+    const sorted = [...standings.values()].sort(compareStandings);
+    return sorted.map((row, index) => {
+      if (index && compareStandings(sorted[index - 1], row) !== 0) {
+        position = index + 1;
+      }
+      return { ...row, position };
+    });
+  }
+  function calculateStandings(players2, matches2) {
+    const standings = createStandings(players2);
+    for (const match of matches2) recordMatch(standings, match);
+    return rankStandings(standings);
+  }
+
+  // ../../../dart-league/js/statistics.js
+  var compareIds = (first, second) => String(first).localeCompare(String(second), "pl", { numeric: true });
+  function percentage(won, total) {
+    return total ? won / total * 100 : null;
+  }
+  function getSessionResults(players2, session) {
+    const standings = calculateStandings(players2, session.matches);
+    const winners = session.matches.length ? standings.filter((row) => row.position === 1) : [];
+    return { standings, winners };
+  }
+  function calculateSeason(players2, sessions2) {
+    const standings = createStandings(players2);
+    const streaks = new Map(players2.map(({ id }) => [id, { current: 0, longest: 0 }]));
+    const pairs = generateMatches(players2).map(({ player1, player2, name1, name2 }) => ({
+      first: { id: player1, name: name1, wins: 0, legs: 0, points: 0 },
+      second: { id: player2, name: name2, wins: 0, legs: 0, points: 0 },
+      played: 0
+    }));
+    const pairByPlayers = new Map(pairs.flatMap((pair) => [
+      [`${pair.first.id}:${pair.second.id}`, pair],
+      [`${pair.second.id}:${pair.first.id}`, pair]
+    ]));
+    const orderedSessions = [...sessions2].sort(
+      (a, b) => Date.parse(a.date) - Date.parse(b.date) || compareIds(a.id, b.id)
+    );
+    let matches2 = 0;
+    let legs = 0;
+    const timeline = orderedSessions.map((session) => {
+      const orderedMatches = [...session.matches].sort(
+        (a, b) => compareIds(a.id ?? 0, b.id ?? 0) || compareIds(a.player1, b.player1) || compareIds(a.player2, b.player2)
+      );
+      for (const match of orderedMatches) {
+        const { winner, loser, winnerPoints, loserPoints } = recordMatch(standings, match);
+        const winningStreak = streaks.get(winner.id);
+        winningStreak.current++;
+        winningStreak.longest = Math.max(winningStreak.longest, winningStreak.current);
+        streaks.get(loser.id).current = 0;
+        const pair = pairByPlayers.get(`${match.player1}:${match.player2}`);
+        const firstListed = pair.first.id === match.player1;
+        const pairFirstScore = firstListed ? match.score1 : match.score2;
+        const pairSecondScore = firstListed ? match.score2 : match.score1;
+        pair.first.legs += pairFirstScore;
+        pair.second.legs += pairSecondScore;
+        pair.played++;
+        const pairWinner = winner.id === pair.first.id ? pair.first : pair.second;
+        const pairLoser = winner.id === pair.first.id ? pair.second : pair.first;
+        pairWinner.wins++;
+        pairWinner.points += winnerPoints;
+        pairLoser.points += loserPoints;
+        matches2++;
+        legs += match.score1 + match.score2;
+      }
+      return { id: session.id, date: session.date, standings: rankStandings(standings) };
+    });
+    const rows = rankStandings(standings);
+    return {
+      standings: rows,
+      leaders: matches2 ? rows.filter((row) => row.position === 1) : [],
+      players: rows.map((row) => ({
+        ...row,
+        matchWinRate: percentage(row.wins, row.played),
+        legWinRate: percentage(row.legsWon, row.legsWon + row.legsLost),
+        currentStreak: streaks.get(row.id).current,
+        longestStreak: streaks.get(row.id).longest
+      })),
+      pairs,
+      timeline,
+      totals: { sessions: sessions2.length, matches: matches2, legs }
+    };
+  }
+
+  // ../../../dart-league/js/format.js
+  var escapeText = (text) => String(text).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+  var formatDate = (date) => dateFormat.format(new Date(date));
+  var dateFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "long", timeZone: "Europe/Warsaw" });
+
+  // ../../../dart-league/js/charts.js
+  var colors = ["#87edac", "#89baff", "#ffc378", "#f7a4da", "#d0c0ff"];
+  function renderChart(players2, timeline, key, title) {
+    const isPosition = key === "position";
+    const maxPoints = Math.max(0, ...timeline.at(-1).standings.map((row) => row.points));
+    const pointStep = Math.max(1, Math.ceil(maxPoints / 5));
+    const ticks = isPosition ? players2.map((_, index) => index + 1) : Array.from({ length: Math.max(1, Math.ceil(maxPoints / pointStep)) + 1 }, (_, index) => index * pointStep);
+    const top = 14;
+    const plotHeight = 130;
+    const left = 40;
+    const width = Math.max(320, left + 22 + (timeline.length - 1) * 32);
+    const plotWidth = width - left - 22;
+    const x = (index) => left + (timeline.length === 1 ? plotWidth / 2 : index * plotWidth / (timeline.length - 1));
+    const percentX = (index) => `${100 * x(index) / width}%`;
+    const y = (value) => top + plotHeight * (isPosition ? (value - 1) / Math.max(1, players2.length - 1) : 1 - value / ticks.at(-1));
+    const snapshots = timeline.map((entry) => new Map(entry.standings.map((row) => [row.id, row[key]])));
+    const legend = players2.map(
+      (player, index) => `<li><i style="--series-color: ${colors[index % colors.length]}"></i>${escapeText(player.name)}</li>`
+    ).join("");
+    const grid = ticks.map((value) => `
+        <text x="32" y="${y(value) + 4}" text-anchor="end">${value}</text>
+        <line class="grid-line" x1="${100 * left / width}%" y1="${y(value)}" x2="98%" y2="${y(value)}"/>
+    `).join("");
+    const series = players2.map((player, index) => {
+      const color = colors[index % colors.length];
+      const radius = Math.max(2, 5 - index);
+      const coordinates = snapshots.map((snapshot, i) => [x(i), y(snapshot.get(player.id))]);
+      return {
+        path: `<polyline points="${coordinates.map((point) => point.join(",")).join(" ")}"
+                fill="none" stroke="${color}" stroke-width="${Math.max(1, 4 - index)}"
+                vector-effect="non-scaling-stroke"/>`,
+        markers: coordinates.map(
+          ([, cy], i) => `<circle cx="${percentX(i)}" cy="${cy}" r="${radius}" fill="${color}"/>`
+        ).join("")
+      };
+    });
+    const labels = timeline.map(
+      (_, index) => `<text x="${percentX(index)}" y="${top + plotHeight + 20}" text-anchor="middle">${index + 1}</text>`
+    ).join("");
+    return `<figure class="panel chart-card">
+        <h3>${title}</h3>
+        <ul class="chart-legend" aria-label="Zawodnicy">${legend}</ul>
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="${title}">
+            <svg class="chart-plot" width="${width}" height="174" aria-hidden="true">
+                ${grid}
+                <svg width="100%" height="174" viewBox="0 0 ${width} 174" preserveAspectRatio="none">
+                    ${series.map((row) => row.path).join("")}
+                </svg>
+                ${series.map((row) => row.markers).join("")}${labels}
+            </svg>
+        </div>
+        <details class="chart-data">
+            <summary>Daty sesji i wartości</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="${title} — dane">
+                <table aria-label="${title} — dane">
+                    <thead><tr><th scope="col">Sesja</th><th scope="col">Data</th>
+                        ${players2.map((player) => `<th scope="col">${escapeText(player.name)}</th>`).join("")}
+                    </tr></thead>
+                    <tbody>${timeline.map((session, index) => `<tr>
+                        <th scope="row">${index + 1}</th><td>${formatDate(session.date)}</td>
+                        ${players2.map((player) => `<td>${snapshots[index].get(player.id)}</td>`).join("")}
+                    </tr>`).join("")}</tbody>
+                </table>
+            </div>
+        </details>
+    </figure>`;
+  }
+  function renderCharts(players2, timeline) {
+    if (!timeline.length) return '<p class="panel empty">Wykresy pojawią się po pierwszej sesji.</p>';
+    return renderChart(players2, timeline, "points", "Punkty po kolejnych sesjach") + renderChart(players2, timeline, "position", "Pozycja po kolejnych sesjach");
+  }
+
+  // ../../../dart-league/js/views.js
+  var byId = (id) => document.getElementById(id);
+  var percentFormat = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 });
+  var percent = (value) => value === null ? "—" : `${percentFormat.format(value)}%`;
+  var names = (rows) => rows.map((row) => escapeText(row.name)).join(", ");
+  var empty = (text) => `<p class="empty">${text}</p>`;
+  function standingsTable(rows, showLeaders, label) {
+    return `
+        <div class="table-scroll" tabindex="0" role="region" aria-label="${label}">
+            <table class="standings-data" aria-label="${label}">
+                <thead><tr>
+                    <th scope="col">Poz.</th><th scope="col">Zawodnik</th><th scope="col">Mecze</th>
+                    <th scope="col">Wygrane</th><th scope="col">Przegrane</th>
+                    <th scope="col">Legi</th><th scope="col">Bilans</th><th scope="col">Punkty</th>
+                </tr></thead>
+                <tbody>${rows.map((row) => `<tr${showLeaders && row.position === 1 ? ' class="leader"' : ""}>
+                    <td>${showLeaders ? row.position : "—"}</td><th scope="row">${escapeText(row.name)}</th>
+                    <td>${row.played}</td><td>${row.wins}</td><td>${row.losses}</td>
+                    <td>${row.legsWon}:${row.legsLost}</td>
+                    <td>${row.difference > 0 ? "+" : ""}${row.difference}</td><td>${row.points}</td>
+                </tr>`).join("")}</tbody>
+            </table>
+        </div>`;
+  }
+  function metrics(entries) {
+    return entries.map(
+      ([label, value, className = ""]) => `<div><dt>${label}</dt><dd class="${className}">${value}</dd></div>`
+    ).join("");
+  }
+  function renderSeason(season, players2, data) {
+    byId("season-name").textContent = season?.name ?? "Brak aktywnego sezonu";
+    byId("statistics-season").textContent = season?.name ?? "Brak aktywnego sezonu";
+    const { totals, leaders, standings, timeline, pairs } = data;
+    byId("season-summary").innerHTML = season ? [
+      ["Sesje", totals.sessions],
+      ["Mecze", totals.matches],
+      ["Legi", totals.legs],
+      [leaders.length > 1 ? "Współliderzy" : "Lider", names(leaders) || "—"]
+    ].map((entry) => `<dl class="panel metric">${metrics([entry])}</dl>`).join("") : "";
+    byId("standings-table").innerHTML = season && standings.length ? (totals.matches ? "" : empty("Brak wyników w tym sezonie. Klasyfikacja pojawi się po pierwszym meczu.")) + standingsTable(standings, leaders.length > 0, "Klasyfikacja generalna") : empty(season ? "Brak zawodników." : "Nie utworzono jeszcze sezonu.");
+    byId("season-charts").innerHTML = season && players2.length ? renderCharts(players2, totals.matches ? timeline : []) : "";
+    byId("player-statistics").innerHTML = season && data.players.length ? data.players.map((row) => `<article class="panel stat-card">
+            <h3>${escapeText(row.name)}</h3>
+            <dl>${metrics([
+      ["Punkty", row.points],
+      ["Mecze wygrane / rozegrane", `${row.wins} / ${row.played}`],
+      ["Legi wygrane / rozegrane", `${row.legsWon} / ${row.legsWon + row.legsLost}`],
+      ["Wygrane mecze", percent(row.matchWinRate), "rate"],
+      ["Wygrane legi", percent(row.legWinRate), "rate"],
+      ["Aktualna seria zwycięstw", row.currentStreak],
+      ["Najdłuższa seria zwycięstw", row.longestStreak]
+    ])}</dl>
+        </article>`).join("") : empty("Brak statystyk do pokazania.");
+    byId("head-to-head").innerHTML = season && pairs.length ? pairs.map(({ first, second, played }) => `<article class="panel pair-card">
+            <h4>${escapeText(first.name)} · ${escapeText(second.name)}</h4>
+            <dl>${metrics([
+      ["Mecze", played],
+      ["Wygrane mecze", `${first.wins} : ${second.wins}`, "rate"],
+      ["Wygrane legi", `${first.legs} : ${second.legs}`],
+      ["Punkty", `${first.points} : ${second.points}`]
+    ])}</dl>
+        </article>`).join("") : empty("Brak par zawodników.");
+  }
+  function renderHistory(players2, sessions2, canManage2) {
+    const playerNames = new Map(players2.map(({ id, name }) => [id, escapeText(name)]));
+    byId("session-history").innerHTML = sessions2.length ? sessions2.map((session) => {
+      const { standings, winners } = getSessionResults(players2, session);
+      const date = formatDate(session.date);
+      let result = "Brak rozegranych meczów";
+      if (winners.length === 1) result = `Wygrywa ${names(winners)}`;
+      if (winners.length > 1) result = `Remis · ${names(winners)}`;
+      return `<details class="panel session" data-session="${escapeText(session.id)}">
+            <summary><time datetime="${escapeText(session.date)}">${date}</time>
+                <span class="result-label">${result}</span></summary>
+            <div class="session-content">
+            ${session.matches.length ? `
+                <h3>Wyniki meczów</h3>
+                <ul class="match-results">${session.matches.map((match) => `<li>
+                    <span>${playerNames.get(match.player1)}</span>
+                    <strong>${match.score1} : ${match.score2}</strong>
+                    <span>${playerNames.get(match.player2)}</span>
+                </li>`).join("")}</ul>
+                <h3>Klasyfikacja sesji</h3>
+                ${standingsTable(standings, true, "Klasyfikacja sesji")}
+            ` : empty("Brak wyników w tej sesji.")}
+            ${canManage2 ? `<div class="session-actions">
+                ${session.matches.length ? '<button type="button" data-action="edit">Edytuj wyniki</button>' : ""}
+                <button type="button" data-action="delete" class="danger">Usuń sesję</button>
+            </div>` : ""}
+            </div>
+        </details>`;
+    }).join("") : empty("Brak sesji w wybranym sezonie.");
+  }
+  function renderMatches(container, matches2) {
+    container.innerHTML = matches2.length ? matches2.map((match, index) => {
+      const firstId = `${container.id}-first-${index}`;
+      const secondId = `${container.id}-second-${index}`;
+      const first = escapeText(match.name1);
+      const second = escapeText(match.name2);
+      return `<div class="match-score">
+            <label for="${firstId}">${first}</label>
+            <input id="${firstId}" type="number" min="0" max="3" inputmode="numeric"
+                value="${match.score1 ?? ""}" aria-label="Legi: ${first} w meczu z ${second}" placeholder="–" required>
+            <span aria-hidden="true">:</span>
+            <input id="${secondId}" type="number" min="0" max="3" inputmode="numeric"
+                value="${match.score2 ?? ""}" aria-label="Legi: ${second} w meczu z ${first}" placeholder="–" required>
+            <label for="${secondId}">${second}</label>
+        </div>`;
+    }).join("") : empty("Brak dostępnych par do rozegrania sesji.");
+  }
+
+  // ../../../dart-league/js/auth.js
+  function initializeAuth(onSession) {
+    const form = byId("login-form");
+    const submit = form.querySelector("button");
+    const errorMessage = byId("login-error");
+    const logout = byId("logout");
+    const loginStatus = byId("login-status");
+    if (!supabase) {
+      loginStatus.textContent = "";
+      errorMessage.textContent = "Nie udało się załadować logowania. Sprawdź połączenie i odśwież stronę.";
+      return;
+    }
+    supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => {
+        const loggedIn = Boolean(session);
+        loginStatus.textContent = "";
+        submit.disabled = false;
+        byId("login-screen").hidden = loggedIn;
+        byId("account-actions").hidden = !loggedIn;
+        byId("league").hidden = !loggedIn;
+        onSession(session?.user.id ?? null);
+      }, 0);
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      errorMessage.textContent = "";
+      loginStatus.textContent = "Logowanie…";
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: byId("email").value.trim(),
+          password: byId("password").value
+        });
+        if (error) {
+          errorMessage.textContent = error.code === "invalid_credentials" ? "Nieprawidłowy e-mail lub hasło." : "Logowanie nie powiodło się. Spróbuj ponownie.";
+        } else {
+          form.reset();
+        }
+      } catch {
+        errorMessage.textContent = "Logowanie nie powiodło się. Spróbuj ponownie.";
+      } finally {
+        loginStatus.textContent = "";
+        submit.disabled = false;
+      }
+    });
+    logout.addEventListener("click", async () => {
+      logout.disabled = true;
+      logout.textContent = "Wylogowywanie…";
+      try {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+      } catch {
+        const notice = byId("league-status");
+        notice.textContent = "Nie udało się wylogować. Spróbuj ponownie.";
+        notice.classList.add("error");
+      } finally {
+        logout.disabled = false;
+        logout.textContent = "Wyloguj";
+      }
+    });
+  }
+
+  // ../../../dart-league/js/app.js
+  var navButtons = [...document.querySelectorAll("nav [data-view]")];
+  var status = byId("league-status");
+  var refreshButton = byId("refresh");
+  var saveButton = byId("save-session");
+  var sessionForm = byId("session-form");
+  var sessionError = byId("session-error");
+  var historySeason = byId("history-season");
+  var historyList = byId("session-history");
+  var newScores = byId("matches");
+  var manageScores = byId("manage-scores");
+  var manageDialog = byId("manage-session");
+  var manageForm = byId("manage-form");
+  var manageSubmit = byId("manage-submit");
+  var manageCancel = byId("manage-cancel");
+  var manageError = byId("manage-error");
+  var manageStatus = byId("manage-status");
+  var editApproval = byId("manage-confirm-edit");
+  var currentUser = null;
+  var generation = 0;
+  var players = [];
+  var sessions = [];
+  var activeSeason = null;
+  var matches = [];
+  var refreshing = false;
+  var saving = false;
+  var canManage = false;
+  var pendingSession = null;
+  function showSection(id, focus = false) {
+    for (const button of navButtons) {
+      const selected = button.dataset.view === id;
+      byId(button.dataset.view).hidden = !selected;
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    if (focus) {
+      const heading = byId(id).querySelector("h2");
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+  }
+  for (const button of navButtons) {
+    button.addEventListener("click", () => showSection(button.dataset.view, true));
+  }
+  function showStatus(message, error = false) {
+    status.textContent = message;
+    status.classList.toggle("error", error);
+  }
+  function updateControls() {
+    refreshButton.disabled = refreshing || saving;
+    saveButton.disabled = refreshing || saving || !activeSeason || !matches.length;
+    refreshButton.textContent = refreshing ? "Odświeżanie…" : "Odśwież";
+    saveButton.textContent = saving ? "Zapisywanie…" : "Zapisz sesję";
+  }
+  function showHistory() {
+    renderHistory(players, sessions.filter((session) => String(session.seasonId) === historySeason.value), canManage);
+  }
+  historySeason.addEventListener("change", showHistory);
+  async function refreshData({ completedAction = "", initial = false } = {}) {
+    if (!currentUser || refreshing) return;
+    const request = generation;
+    refreshing = true;
+    updateControls();
+    showStatus(initial ? "Pobieranie danych ligi…" : "Odświeżanie danych…");
+    try {
+      const [nextPlayers, seasons, nextSessions, permission] = await Promise.all([
+        getPlayers(),
+        getSeasons(),
+        getSessions(),
+        getSessionManagementPermission().catch((error) => {
+          console.error("Błąd sprawdzania dostępu do zarządzania sesjami", error);
+          return null;
+        })
+      ]);
+      if (request !== generation) return;
+      const nextSeason = seasons[0] ?? null;
+      const rosterChanged = JSON.stringify(nextPlayers) !== JSON.stringify(players);
+      const seasonChanged = nextSeason?.id !== activeSeason?.id;
+      canManage = permission === true;
+      players = nextPlayers;
+      sessions = nextSessions;
+      activeSeason = nextSeason;
+      if (initial || rosterChanged || seasonChanged) {
+        matches = activeSeason ? generateMatches(players) : [];
+        renderMatches(newScores, matches);
+        sessionError.textContent = "";
+      }
+      const seasonSessions = activeSeason ? sessions.filter((session) => session.seasonId === activeSeason.id) : [];
+      renderSeason(activeSeason, players, calculateSeason(players, seasonSessions));
+      const priorFilter = historySeason.value;
+      const expandedSessions = new Set([...historyList.querySelectorAll("details[open]")].map((details) => details.dataset.session));
+      historySeason.replaceChildren(...seasons.map((season) => new Option(season.name, season.id)));
+      if (seasons.some((season) => String(season.id) === priorFilter)) historySeason.value = priorFilter;
+      historySeason.disabled = !seasons.length;
+      showHistory();
+      historyList.querySelectorAll("details").forEach((details) => {
+        details.open = expandedSessions.has(details.dataset.session);
+      });
+      const message = completedAction ? `${completedAction} Wyniki są aktualne.` : "Dane ligi są aktualne.";
+      if (permission === null) {
+        showStatus(`${completedAction ? completedAction + " " : ""}Nie udało się sprawdzić uprawnień do zarządzania sesjami. Odśwież dane, aby ponowić próbę.`, true);
+      } else {
+        showStatus(initial ? "" : message);
+      }
+    } catch (error) {
+      if (request !== generation) return;
+      console.error("Błąd pobierania danych ligi", error);
+      showStatus(completedAction ? `${completedAction} Kliknij „Odśwież”, aby ponownie pobrać wyniki.` : "Nie udało się pobrać danych ligi. Kliknij „Odśwież”, aby ponowić próbę.", true);
+    } finally {
+      if (request === generation) {
+        refreshing = false;
+        updateControls();
+      }
+    }
+  }
+  refreshButton.addEventListener("click", () => refreshData());
+  function readResults(container, pairs, errorMessage) {
+    errorMessage.textContent = "";
+    const results = [];
+    for (const [index, { player1, player2, name1, name2 }] of pairs.entries()) {
+      const firstInput = byId(`${container.id}-first-${index}`);
+      const score1 = firstInput.valueAsNumber;
+      const score2 = byId(`${container.id}-second-${index}`).valueAsNumber;
+      if (!isValidScore(score1, score2)) {
+        errorMessage.textContent = `${name1} i ${name2}. Wpisz wynik 3:0, 3:1 lub 3:2 w dowolnym kierunku.`;
+        firstInput.focus();
+        return null;
+      }
+      results.push({ player1, player2, score1, score2 });
+    }
+    return results;
+  }
+  sessionForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (saveButton.disabled) return;
+    const results = readResults(newScores, matches, sessionError);
+    if (!results) return;
+    const request = generation;
+    const inputs = sessionForm.querySelectorAll("input");
+    inputs.forEach((input) => {
+      input.disabled = true;
+    });
+    saving = true;
+    updateControls();
+    try {
+      await saveSessionToDatabase(activeSeason.id, results);
+      if (request !== generation) return;
+      sessionForm.reset();
+      showSection("standings", true);
+      await refreshData({ completedAction: "Sesja zapisana." });
+    } catch (error) {
+      if (request !== generation) return;
+      console.error("Błąd zapisywania sesji", error);
+      sessionError.textContent = error?.code === "42501" ? "Konto nie ma uprawnień do zapisywania sesji." : "Brak potwierdzenia zapisu. Odśwież dane i sprawdź historię przed ponowieniem.";
+    } finally {
+      if (request === generation) {
+        inputs.forEach((input) => {
+          input.disabled = false;
+        });
+        saving = false;
+        updateControls();
+      }
+    }
+  });
+  historyList.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button || !canManage || saving || refreshing) return;
+    const sessionId = button.closest("[data-session]").dataset.session;
+    const session = sessions.find((row) => String(row.id) === sessionId);
+    if (!session) return;
+    const isEdit = button.dataset.action === "edit";
+    const names2 = new Map(players.map(({ id, name }) => [id, name]));
+    const pairs = session.matches.map((match) => ({
+      ...match,
+      name1: names2.get(match.player1),
+      name2: names2.get(match.player2)
+    }));
+    pendingSession = { session, pairs, isEdit };
+    manageForm.reset();
+    manageError.textContent = "";
+    manageStatus.textContent = "";
+    manageScores.replaceChildren();
+    byId("manage-heading").textContent = isEdit ? "Edytuj wyniki" : "Usuń sesję";
+    byId("manage-description").textContent = isEdit ? `Sesja z ${formatDate(session.date)}. Korekta zmieni klasyfikację i statystyki sezonu.` : `Sesja z ${formatDate(session.date)} i wszystkie jej wyniki zostaną trwale usunięte z ligi.`;
+    byId("manage-approval").hidden = !isEdit;
+    editApproval.required = isEdit;
+    manageSubmit.disabled = false;
+    manageSubmit.className = isEdit ? "primary" : "danger-confirm";
+    manageSubmit.textContent = isEdit ? "Zapisz zmiany" : "Usuń sesję";
+    if (isEdit) renderMatches(manageScores, pairs);
+    manageDialog.showModal();
+  });
+  manageCancel.addEventListener("click", () => manageDialog.close());
+  manageDialog.addEventListener("cancel", (event) => {
+    if (saving) event.preventDefault();
+  });
+  manageDialog.addEventListener("close", () => {
+    pendingSession = null;
+  });
+  manageForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!pendingSession || saving || !canManage || manageSubmit.disabled) return;
+    const { session, pairs, isEdit } = pendingSession;
+    const results = isEdit ? readResults(manageScores, pairs, manageError) : null;
+    if (isEdit && (!results || !editApproval.checked)) return;
+    const request = generation;
+    const inputs = manageForm.querySelectorAll("input");
+    inputs.forEach((input) => {
+      input.disabled = true;
+    });
+    manageCancel.disabled = true;
+    manageSubmit.disabled = true;
+    manageError.textContent = "";
+    manageStatus.textContent = isEdit ? "Zapisywanie zmian…" : "Usuwanie sesji…";
+    saving = true;
+    updateControls();
+    let needsRefresh = false;
+    try {
+      await mutateSession(session, results);
+      if (request !== generation) return;
+      manageDialog.close();
+      await refreshData({ completedAction: isEdit ? "Wyniki sesji zostały zmienione." : "Sesja została usunięta." });
+      if (request === generation) showSection("history", true);
+    } catch (error) {
+      if (request !== generation) return;
+      console.error("Błąd zmiany sesji", error);
+      needsRefresh = ["40001", "P0002", "42501", "PGRST202"].includes(error?.code);
+      if (error?.code === "42501") {
+        manageError.textContent = "Konto nie ma uprawnień do zarządzania sesjami.";
+      } else if (error?.code === "40001" || error?.code === "P0002") {
+        manageError.textContent = "Sesja zmieniła się od pobrania danych. Zamknij okno i odśwież historię.";
+      } else if (error?.code === "PGRST202") {
+        manageError.textContent = "Zarządzanie sesjami wymaga wdrożenia migracji SQL.";
+      } else if (error?.code === "22023") {
+        manageError.textContent = "Zapis wymaga poprawnego wyniku BO5 dla każdej pary.";
+      } else {
+        manageError.textContent = "Brak potwierdzenia operacji. Zamknij okno i sprawdź historię po odświeżeniu.";
+        needsRefresh = true;
+      }
+    } finally {
+      if (request === generation) {
+        inputs.forEach((input) => {
+          input.disabled = false;
+        });
+        manageCancel.disabled = false;
+        manageSubmit.disabled = needsRefresh;
+        manageStatus.textContent = "";
+        saving = false;
+        updateControls();
+      }
+    }
+  });
+  initializeAuth((userId) => {
+    if (userId === currentUser) return;
+    currentUser = userId;
+    generation++;
+    players = [];
+    sessions = [];
+    matches = [];
+    activeSeason = null;
+    canManage = false;
+    pendingSession = null;
+    if (manageDialog.open) manageDialog.close();
+    manageCancel.disabled = false;
+    refreshing = false;
+    saving = false;
+    showStatus("");
+    sessionError.textContent = "";
+    for (const id of [
+      "season-summary",
+      "standings-table",
+      "season-charts",
+      "matches",
+      "session-history",
+      "player-statistics",
+      "head-to-head",
+      "history-season"
+    ]) {
+      byId(id).replaceChildren();
+    }
+    historySeason.disabled = true;
+    byId("season-name").textContent = "Aktualny sezon";
+    byId("statistics-season").textContent = "Aktualny sezon";
+    showSection("standings");
+    updateControls();
+    if (currentUser) refreshData({ initial: true });
+  });
+})();
+
+</script>
+</body>
+</html>
